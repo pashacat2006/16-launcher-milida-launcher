@@ -218,7 +218,7 @@ pub async fn launch_game(
     server_address: Option<String>,
     world_name: Option<String>,
 ) -> Result<(), String> {
-    launch_game_impl(app, version_id, version_url, server_address, world_name, None).await
+    launch_game_impl(app, version_id, version_url, server_address, world_name, None).await.map(|_| ())
 }
 
 pub(crate) async fn launch_game_impl(
@@ -228,7 +228,7 @@ pub(crate) async fn launch_game_impl(
     server_address: Option<String>,
     world_name: Option<String>,
     bridge: Option<crate::bridge::LaunchAuth>,
-) -> Result<(), String> {
+) -> Result<u32, String> {
     let root = game_root_dir()?;
     let libs_root = libraries_dir()?;
     let vers_root = versions_dir()?;
@@ -1546,9 +1546,9 @@ pub(crate) async fn launch_game_impl(
         const PLAYTIME_FLUSH_INTERVAL: Duration = Duration::from_secs(30);
         let mut last_flush_at = Instant::now();
 
-        let exit_code = loop {
+        let status = loop {
             match child.try_wait() {
-                Ok(Some(status)) => break status.code(),
+                Ok(Some(status)) => break Some(status),
                 Ok(None) => {
                     if last_flush_at.elapsed() >= PLAYTIME_FLUSH_INTERVAL {
                         if let Some((profile_id, delta_seconds, total_seconds)) =
@@ -1568,9 +1568,10 @@ pub(crate) async fn launch_game_impl(
                 Err(_) => break None,
             }
         };
+        let exit_code = status.as_ref().and_then(std::process::ExitStatus::code);
 
         forget_game_session();
-        GAME_PROCESS_PID.store(0, Ordering::SeqCst);
+        let _ = GAME_PROCESS_PID.compare_exchange(spawned_pid as u64, 0, Ordering::SeqCst, Ordering::SeqCst);
         clear_game_lan_port(&app_clone_for_playtime);
         crate::infra::window_idle::sync(&app_clone_for_playtime);
         if let Some(r) = run_recorder.as_ref() {
@@ -1583,7 +1584,7 @@ pub(crate) async fn launch_game_impl(
 
         let _ = app_clone_for_playtime.emit(
             EVENT_GAME_PROCESS_EXITED,
-            GameProcessExitedPayload { exit_code },
+            GameProcessExitedPayload { pid: spawned_pid, exit_code, success: status.as_ref().map(std::process::ExitStatus::success) },
         );
 
         if let Some((profile_id, delta_seconds, total_seconds)) = finish_playtime_session() {
@@ -1624,5 +1625,5 @@ pub(crate) async fn launch_game_impl(
         }
     }
 
-    Ok(())
+    Ok(spawned_pid)
 }

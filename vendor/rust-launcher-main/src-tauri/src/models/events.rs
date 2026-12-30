@@ -67,7 +67,9 @@ pub struct LastPlayedUpdatedPayload {
 
 #[derive(Debug, Serialize, Clone)]
 pub struct GameProcessExitedPayload {
+    pub pid: u32,
     pub exit_code: Option<i32>,
+    pub success: Option<bool>,
 }
 
 #[derive(Debug, Serialize, Clone)]

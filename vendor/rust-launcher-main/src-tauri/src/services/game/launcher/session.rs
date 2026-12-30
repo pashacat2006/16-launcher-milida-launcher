@@ -163,7 +163,7 @@ fn spawn_session_watcher(app: AppHandle, pid: u32) {
         crate::infra::window_idle::sync(&app);
         let _ = app.emit(
             EVENT_GAME_PROCESS_EXITED,
-            GameProcessExitedPayload { exit_code: None },
+            GameProcessExitedPayload { pid, exit_code: None, success: None },
         );
         if let Some((profile_id, delta_seconds, total_seconds)) = finish_playtime_session() {
             let _ = app.emit(

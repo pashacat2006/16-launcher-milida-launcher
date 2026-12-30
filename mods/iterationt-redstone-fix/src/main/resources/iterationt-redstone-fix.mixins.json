@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "package": "dev.millida.iterationtfix",
+  "compatibilityLevel": "JAVA_25",
+  "client": ["RedstoneLayerMixin"],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

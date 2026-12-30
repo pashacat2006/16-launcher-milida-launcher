@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "iterationt_redstone_fix",
+  "version": "1.0.0+mc26.3",
+  "name": "IterationT Redstone Fix",
+  "description": "Renders redstone wire in the cutout terrain pass while IterationT is active.",
+  "environment": "client",
+  "mixins": ["iterationt-redstone-fix.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "=26.3",
+    "iris": "=1.11.7",
+    "sodium": "*",
+    "java": ">=25"
+  }
+}

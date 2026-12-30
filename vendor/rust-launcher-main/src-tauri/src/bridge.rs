@@ -205,7 +205,7 @@ pub async fn prepare(app: AppHandle, version: &str, loader: &str, build: Option<
     Ok(id)
 }
 
-pub async fn launch(app: AppHandle, version_id: String, server: Option<String>, world: Option<String>, auth: LaunchAuth) -> Result<(), String> {
+pub async fn launch(app: AppHandle, version_id: String, server: Option<String>, world: Option<String>, auth: LaunchAuth) -> Result<u32, String> {
     crate::services::game::launcher::launch::launch_game_impl(app, version_id, None, server, world, Some(auth)).await
 }
 
